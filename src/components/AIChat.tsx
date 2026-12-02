@@ -22,10 +22,16 @@ const responseLanguageInstructions = {
 function JoelAvatar({ size = 56, pulse = false }: { size?: number; pulse?: boolean }) {
   // Para el botón sticky usamos la imagen completa, para el header del chat un círculo recortado
   const isLarge = size >= 100;
+  // Mouse sobre Joel o sobre Plumita: caminan los dos
+  const [walking, setWalking] = useState(false);
 
   if (isLarge) {
     return (
-      <div style={{ position: 'relative', width: size, height: size * 1.5 }}>
+      <div
+        style={{ position: 'relative', width: size, height: size * 1.5 }}
+        onPointerEnter={() => setWalking(true)}
+        onPointerLeave={() => setWalking(false)}
+      >
         {pulse && (
           <span style={{
             position: 'absolute',
@@ -40,7 +46,22 @@ function JoelAvatar({ size = 56, pulse = false }: { size?: number; pulse?: boole
             zIndex: 0,
           }} />
         )}
-        <Avatar3D width={size} height={size * 1.5} />
+        {/* Plumita a los pies de Joel: sentada moviendo la cola; con el mouse camina con él */}
+        <div style={{ position: 'absolute', bottom: 0, right: size * 0.62, zIndex: 1 }}>
+          <Avatar3D
+            width={size * 0.85}
+            height={size * 0.85}
+            fit={1.3}
+            src="/plumita-3d.glb"
+            fallback={null}
+            alt="Plumita"
+            idle={/squat/i}
+            layer={{ clip: /yaoweiba/i, bones: /^tail/ }}
+            hover={/dog_walk/i}
+            active={walking}
+          />
+        </div>
+        <Avatar3D width={size} height={size * 1.5} active={walking} />
       </div>
     );
   }
@@ -289,7 +310,7 @@ const t = translations[lang].chat;
 >
   {/* Desktop: tamaño grande */}
   <div className="hidden-mobile">
-    <JoelAvatar size={150} pulse={!open} />
+    <JoelAvatar size={180} pulse={!open} />
   </div>
   {/* Mobile: tamaño reducido */}
   <div className="hidden-desktop">
@@ -303,7 +324,8 @@ const t = translations[lang].chat;
     style={{
       position: 'fixed',
       bottom: window.innerWidth < 600 ? 120 : 30, // un poco más arriba en desktop para no tapar el botón
-      right: window.innerWidth < 600 ? '3vw' : 120,
+      // En desktop queda a la izquierda de Joel y Plumita para que no tapen el botón de enviar
+      right: window.innerWidth < 600 ? '3vw' : Math.max(12, Math.min(290, window.innerWidth - 382)),
       width: 370,
       maxWidth: '100vw',
       height: 520,

@@ -1,17 +1,32 @@
 import { useEffect, useRef, useState } from 'react';
 
 /**
- * Avatar 3D de Joel.
+ * Modelo 3D animado (avatar de Joel, Plumita...).
  *
- * Carga `/avatar-3d.glb` (modelo de Meshy con esqueleto y animaciones) y lo renderiza
- * con fondo transparente. Usa "Idle" en reposo y "Walking" al pasar el mouse.
+ * Carga un .glb de Meshy con esqueleto y animaciones y lo renderiza con fondo
+ * transparente: una animación en reposo y otra al pasar el mouse.
  *
- * Si el .glb no existe o falla WebGL, muestra la imagen de siempre, así que el sitio
+ * Si el .glb no existe o falla WebGL, muestra `fallback` (o nada), así que el sitio
  * nunca queda roto mientras el modelo no esté subido.
  */
 
-const MODEL_URL = '/avatar-3d.glb';
-const FALLBACK_IMG = '/avatar.webp';
+type Props = {
+  width: number;
+  height: number;
+  src?: string;
+  fallback?: string | null;
+  alt?: string;
+  idle?: RegExp;
+  hover?: RegExp;
+  /** Margen del encuadre sobre la altura del modelo (más alto = más aire arriba). */
+  fit?: number;
+  /** Huesos (`bones`) que en reposo se animan con otro clip (`clip`). */
+  layer?: { clip: RegExp; bones: RegExp };
+  /** Si se pasa, el padre controla cuándo usar la animación de hover. */
+  active?: boolean;
+  /** Giro fijo del modelo en radianes (negativo = mira hacia la izquierda). */
+  yaw?: number;
+};
 
 async function exists(url: string) {
   try {
@@ -23,16 +38,35 @@ async function exists(url: string) {
   }
 }
 
-export default function Avatar3D({ width, height }: { width: number; height: number }) {
+export default function Avatar3D({
+  width,
+  height,
+  src = '/avatar-3d.glb',
+  fallback = '/avatar.webp',
+  alt = 'Joel avatar',
+  idle: idleRe = /idle|inactiv/i,
+  hover: hoverRe = /wave|salud|walk|camin/i,
+  fit = 1.08,
+  layer,
+  active,
+  yaw = -0.5,
+}: Props) {
   const mountRef = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<'loading' | '3d' | 'fallback'>('loading');
+  const activeRef = useRef(active);
+  const setActiveRef = useRef<((on: boolean) => void) | null>(null);
+
+  useEffect(() => {
+    activeRef.current = active;
+    if (active !== undefined) setActiveRef.current?.(active);
+  }, [active]);
 
   useEffect(() => {
     let disposed = false;
     let cleanup = () => {};
 
     (async () => {
-      if (!(await exists(MODEL_URL))) {
+      if (!(await exists(src))) {
         if (!disposed) setMode('fallback');
         return;
       }
@@ -70,7 +104,7 @@ export default function Avatar3D({ width, height }: { width: number; height: num
       const loader = new GLTFLoader();
       let gltf;
       try {
-        gltf = await loader.loadAsync(MODEL_URL);
+        gltf = await loader.loadAsync(src);
       } catch {
         renderer.dispose();
         renderer.domElement.remove();
@@ -90,39 +124,52 @@ export default function Avatar3D({ width, height }: { width: number; height: num
       const size = box.getSize(new THREE.Vector3());
       const center = box.getCenter(new THREE.Vector3());
       model.position.sub(new THREE.Vector3(center.x, box.min.y, center.z));
-      const fitH = size.y * 1.08;
+      const fitH = Math.max(size.y, size.x / camera.aspect) * fit;
       const dist = fitH / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
       camera.position.set(0, fitH / 2, dist);
       camera.lookAt(0, fitH / 2, 0);
 
-      // Animaciones: el GLB de Meshy trae "Idle", "Walking" y "Running".
+      // Animaciones: se eligen por nombre (Meshy usa "Idle", "Walking", "dog_walk"...).
       const mixer = new THREE.AnimationMixer(model);
       const clips = gltf.animations;
       const byName = (re: RegExp) => clips.find((c) => re.test(c.name));
-      const idleClip = byName(/idle|inactiv/i) ?? clips[0];
-      const idle = idleClip ? mixer.clipAction(idleClip) : null;
-      idle?.play();
+      const idleClip = byName(idleRe) ?? clips[0];
+      const layerClip = layer ? byName(layer.clip) : undefined;
+      // En reposo se pueden mezclar dos clips: el cuerpo de uno y ciertos huesos de otro
+      // (p. ej. Plumita sentada + la cola del clip de mover la cola).
+      const ownsBone = (t: { name: string }) => !!layer && layer.bones.test(t.name.split('.')[0]);
+      const idle: InstanceType<typeof THREE.AnimationAction>[] = [];
+      if (idleClip) {
+        const body = layerClip
+          ? new THREE.AnimationClip(`${idleClip.name}-body`, idleClip.duration, idleClip.tracks.filter((t) => !ownsBone(t)))
+          : idleClip;
+        idle.push(mixer.clipAction(body));
+      }
+      if (layerClip) {
+        idle.push(mixer.clipAction(new THREE.AnimationClip(`${layerClip.name}-layer`, layerClip.duration, layerClip.tracks.filter(ownsBone))));
+      }
+      idle.forEach((a) => a.play());
 
-      const hoverClip = byName(/wave|salud|walk|camin/i);
-      const hover = hoverClip && hoverClip !== idleClip ? mixer.clipAction(hoverClip) : null;
+      const hoverClip = byName(hoverRe);
+      const hover = hoverClip && hoverClip !== idleClip ? [mixer.clipAction(hoverClip)] : [];
 
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      // Gira suavemente hacia el cursor
-      let targetYaw = 0;
-      const onPointerMove = (e: PointerEvent) => {
-        const r = mount.getBoundingClientRect();
-        const dx = (e.clientX - (r.left + r.width / 2)) / window.innerWidth;
-        targetYaw = THREE.MathUtils.clamp(dx * 1.6, -0.5, 0.5);
+      // Giro fijo, mirando un poco hacia la izquierda (hacia el contenido de la página)
+      model.rotation.y = yaw;
+      let isActive = false;
+      const setActive = (on: boolean) => {
+        if (on === isActive || !hover.length) return;
+        isActive = on;
+        const [from, to] = on ? [idle, hover] : [hover, idle];
+        to.forEach((a) => a.reset().setEffectiveWeight(1).fadeIn(0.35).play());
+        from.forEach((a) => a.fadeOut(0.35));
       };
-      const fade = (from: typeof idle, to: typeof idle) => {
-        if (!from || !to || from === to) return;
-        to.reset().setEffectiveWeight(1).fadeIn(0.35).play();
-        from.fadeOut(0.35);
-      };
-      const onEnter = () => fade(idle, hover);
-      const onLeave = () => fade(hover, idle);
-      if (!reduceMotion) window.addEventListener('pointermove', onPointerMove);
+      setActiveRef.current = setActive;
+      if (activeRef.current) setActive(true);
+      // Si el padre controla `active`, él decide; si no, reacciona al mouse sobre este modelo.
+      const onEnter = () => activeRef.current === undefined && setActive(true);
+      const onLeave = () => activeRef.current === undefined && setActive(false);
       mount.addEventListener('pointerenter', onEnter);
       mount.addEventListener('pointerleave', onLeave);
 
@@ -133,7 +180,6 @@ export default function Avatar3D({ width, height }: { width: number; height: num
         if (document.hidden) return;
         const dt = clock.getDelta();
         if (!reduceMotion) mixer.update(dt);
-        model.rotation.y += (targetYaw - model.rotation.y) * Math.min(1, dt * 4);
         renderer.render(scene, camera);
       };
       tick();
@@ -141,7 +187,7 @@ export default function Avatar3D({ width, height }: { width: number; height: num
 
       cleanup = () => {
         cancelAnimationFrame(raf);
-        window.removeEventListener('pointermove', onPointerMove);
+        setActiveRef.current = null;
         mount.removeEventListener('pointerenter', onEnter);
         mount.removeEventListener('pointerleave', onLeave);
         mixer.stopAllAction();
@@ -162,15 +208,15 @@ export default function Avatar3D({ width, height }: { width: number; height: num
       disposed = true;
       cleanup();
     };
-  }, [width, height]);
+  }, [width, height, src, fit, yaw]);
 
   return (
     <div style={{ position: 'relative', width, height }}>
       <div ref={mountRef} style={{ position: 'absolute', inset: 0, zIndex: 1 }} />
-      {mode !== '3d' && (
+      {mode !== '3d' && fallback && (
         <img
-          src={FALLBACK_IMG}
-          alt="Joel avatar"
+          src={fallback}
+          alt={alt}
           style={{
             width: '100%',
             height: '100%',
