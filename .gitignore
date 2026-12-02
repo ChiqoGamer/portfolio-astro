@@ -2,3 +2,6 @@ node_modules/
 dist/
 .env
 .DS_Store
+
+# Fuentes del avatar 3D (originales pesados; el sitio usa public/avatar-3d.glb)
+assets-3d/

@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import type { Lang } from '../i18n/translations';
 import { translations } from '../i18n/translations';
+import Avatar3D from './Avatar3D';
 // En producción el chat es una función de Vercel en el mismo dominio (api/chat.js).
 // En desarrollo apunta al servidor local (npm run dev:chat).
 const API_URL = import.meta.env.DEV
@@ -39,18 +40,7 @@ function JoelAvatar({ size = 56, pulse = false }: { size?: number; pulse?: boole
             zIndex: 0,
           }} />
         )}
-        <img
-          src="/avatar.webp"
-          alt="Joel avatar"
-          style={{
-            width: '100%',
-            height: '100%',
-            objectFit: 'contain',
-            objectPosition: 'center bottom',
-            position: 'relative',
-            zIndex: 1,
-          }}
-        />
+        <Avatar3D width={size} height={size * 1.5} />
       </div>
     );
   }
