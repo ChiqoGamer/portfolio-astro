@@ -97,6 +97,14 @@ export const translations = {
 
       experiences: [
         {
+          title: 'JTP (Jefe de Trabajos Prácticos) – Gestión de Desarrollo de Software',
+          institution: 'Universidad Tecnológica Nacional FRGP',
+          date: 'DIC 2026 — Actualmente',
+          description:
+            'Acompaño a equipos de estudiantes en un trabajo práctico integrador de gestión de proyectos, con metodologías ágiles (Kanban) y Trello. Trabajamos cultura organizacional, roles en un equipo de desarrollo, propuesta de valor y modelo de negocios.',
+          lineClass: 'linea-EXP',
+        },
+        {
           title: 'Data Analytics',
           institution: '5411 LLC',
           date: 'JUL 2026 — SEP 2026',
@@ -107,9 +115,9 @@ export const translations = {
         {
           title: 'JTP (Jefe de Trabajos Prácticos) – Programación I C++',
           institution: 'Universidad Tecnológica Nacional FRGP',
-          date: 'AGO 2023 — Actualmente',
+          date: 'AGO 2023 — DIC 2026',
           description:
-            'Colaboro en el dictado de clases teóricas y prácticas, asistencia a estudiantes, corrección de evaluaciones y resolución de dudas.',
+            'Di clases teóricas y prácticas a unos 80 estudiantes por cursada: vectores, funciones y control de versiones con Git y GitHub. Corregí evaluaciones y tomé las defensas orales del trabajo integrador, con modificaciones de código en vivo.',
           lineClass: 'linea-EXP',
         },
         {
@@ -294,6 +302,14 @@ chat: {
 
       experiences: [
         {
+          title: 'JTP (Practical Work Lead) – Software Development Management',
+          institution: 'National Technological University (UTN FRGP)',
+          date: 'DEC 2026 — Present',
+          description:
+            'Guide student teams through a capstone project management assignment using Agile (Kanban) and Trello. Topics include organizational culture, roles in a software team, value proposition, and business models.',
+          lineClass: 'linea-EXP',
+        },
+        {
           title: 'Data Analytics',
           institution: '5411 LLC',
           date: 'JUL 2026 — SEP 2026',
@@ -304,9 +320,9 @@ chat: {
         {
           title: 'JTP (Practical Work Lead) – Programming I (C++)',
           institution: 'National Technological University (UTN FRGP)',
-          date: 'AUG 2023 — Present',
+          date: 'AUG 2023 — DEC 2026',
           description:
-            'Assist in delivering theoretical and practical classes, support students, grade assessments, and help solve programming-related questions.',
+            'Taught theory and practical classes to around 80 students per term: arrays, functions, and version control with Git and GitHub. Graded exams and led oral defenses of the final project, with live code changes.',
           lineClass: 'linea-EXP',
         },
         {
