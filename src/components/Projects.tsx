@@ -38,6 +38,14 @@ const OrigamiLogo = () => (
 
 const projects: Project[] = [
   {
+    techs: [{ name: 'Three.js' }, { name: 'WebGL' }, { name: 'Next.js' }, { name: 'React' }, { name: 'TypeScript' }, { name: 'CSS' }],
+    githubUrl: 'https://github.com/ChiqoGamer/spotify-camp-nou',
+    liveUrl: 'https://spotify-campnou.vercel.app',
+    image: '/camp-nou.webp',
+    logo: '/logos/camp-nou.webp',
+    hideGithub: true, // repo privado
+  },
+  {
     techs: [{ name: 'Tiendanube' }, { name: 'HTML' }, { name: 'CSS' }, { name: 'JavaScript' }, { name: 'Python' }, { name: 'Playwright' }],
     githubUrl: 'https://github.com/ChiqoGamer/wou-',
     liveUrl: 'https://wouustore.com',

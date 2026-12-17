@@ -167,6 +167,12 @@ projects: {
 
   items: [
     {
+      title: 'Spotify Camp Nou',
+      subtitle: 'Venta de Entradas con Estadio en 3D | Producto Propio',
+      description:
+        'Resuelve una duda típica al comprar entradas: cómo se ve el campo desde cada asiento. Diseñé y desarrollé el recorrido completo, desde el calendario de partidos, que se actualiza solo, hasta la reserva simulada, con un estadio en 3D para explorar y 92 palcos VIP para visitar por dentro. En lugar de depender de un modelo pago y pesado, generé el estadio por código con Three.js. Prioricé el rendimiento: alcanza 60 fps en un equipo con gráficos integrados.',
+    },
+    {
       title: 'wouü Importaciones',
       subtitle: 'E-Commerce para Cliente Real | Tiendanube',
       description:
@@ -410,6 +416,12 @@ projects: {
   website: 'Website',
 
   items: [
+    {
+      title: 'Spotify Camp Nou',
+      subtitle: 'Ticketing with a 3D Stadium | Own Product',
+      description:
+        'It answers a common question when buying tickets: what will the pitch look like from each seat? I designed and built the full journey, from a match calendar that updates itself to a simulated booking, with a 3D stadium to explore and 92 VIP boxes to step inside. Instead of relying on a heavy paid model, I generated the stadium in code with Three.js. I prioritized performance: it reaches 60 fps on a computer with integrated graphics.',
+    },
     {
       title: 'wouü Importaciones',
       subtitle: 'Client E-Commerce | Tiendanube',

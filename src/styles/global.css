@@ -1403,7 +1403,7 @@ a { color: var(--accent); text-decoration: none; }
 .zen-tdesc { margin: 0; line-height: 1.7; color: var(--muted); max-width: 640px; text-wrap: pretty; }
 
 /* ---------- PROYECTOS ---------- */
-.zen-proj-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 30px; }
+.zen-proj-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 30px; }
 .zen-proj-card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; transition: transform .4s ease, border-color .4s; }
 .zen-proj-card:hover { transform: translateY(-6px); border-color: var(--accent); }
 .zen-proj-img { display: block; width: 100%; height: auto; aspect-ratio: 16/9; background-color: var(--bg); object-fit: cover; object-position: top; filter: saturate(.9); }
