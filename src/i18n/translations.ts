@@ -37,6 +37,14 @@ export const translations = {
       certificateDownload: 'Descargar certificado',
 
       educationItems: [
+    {
+      title: 'Forward Deployed Engineer',
+      institution: 'Henry',
+      date: 'DIC 2026 - ABR 2027 · EN CURSO',
+      description:
+        'Formación para llevar soluciones de IA a la operación real de un cliente: relevamiento de necesidades (discovery), pruebas de concepto, aplicaciones con LLMs, RAG, agentes y evaluación de resultados (evals).',
+      lineClass: 'linea',
+    },
          {
     title: 'Full Stack Developer',
     institution: 'Fundación Pescar · Centro Pescar J.P. Morgan',
@@ -331,6 +339,14 @@ chat: {
   certificateDownload: 'Download certificate',
 
   educationItems: [
+    {
+      title: 'Forward Deployed Engineer',
+      institution: 'Henry',
+      date: 'DEC 2026 - APR 2027 · IN PROGRESS',
+      description:
+        "Training in bringing AI solutions into a client's real operations: discovery, proofs of concept, LLM applications, RAG, agents, and evals to measure results.",
+      lineClass: 'linea',
+    },
     {
       title: 'Full Stack Developer',
       institution: 'Fundación Pescar · Centro Pescar J.P. Morgan',
